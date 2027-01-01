@@ -12,7 +12,7 @@ const registerUser = async (req, res) => {
         }
         const hash = await bcrypt.hash(password, 10);
         const newUser = await userModel.create({ username, email, password: hash, role });
-        const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET);
+        const token = jwt.sign({ id: newUser._id, role: newUser.role }, process.env.JWT_SECRET);
         res.cookie("token", token);
         res.status(201).json({ message: "user created successfully", user: newUser })
     } catch (error) {
@@ -36,7 +36,7 @@ const loginUser = async (req, res) => {
             message: "Invalid credentials"
         });
     }
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
+    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET);
     res.cookie("token", token);
     res.status(201).json({
         message: "Login successful"
