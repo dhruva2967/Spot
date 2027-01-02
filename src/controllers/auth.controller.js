@@ -26,13 +26,13 @@ const loginUser = async (req, res) => {
         $or: [{ username }, { email }]
     });
     if (!user) {
-        res.status(400).json({
+        return res.status(400).json({
             message: "Invalid credentials"
         });
     }
     const correctPassword = await bcrypt.compare(password, user.password);
     if (!correctPassword) {
-        res.status(400).json({
+        return res.status(400).json({
             message: "Invalid credentials"
         });
     }
@@ -43,4 +43,11 @@ const loginUser = async (req, res) => {
     });
 }
 
-module.exports = { registerUser, loginUser }
+const logoutUser = (req, res) => {
+    res.clearCookie("token");
+    res.status(200).json({
+        message: "Logout successful"
+    });
+}
+
+module.exports = { registerUser, loginUser, logoutUser }
